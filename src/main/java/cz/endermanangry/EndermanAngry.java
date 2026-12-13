@@ -25,15 +25,13 @@ public class EndermanAngry implements ModInitializer {
 
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 if (!ENABLED_PLAYERS.contains(player.getUUID())) continue;
-
-                if (player.serverLevel().dimension() != Level.END) {
-                    continue;
-                }
+                if (player.serverLevel().dimension() != Level.END) continue;
 
                 var nearbyEndermen = player.serverLevel().getEntitiesOfClass(
                     EnderMan.class,
                     player.getBoundingBox().inflate(RANGE),
-                    EnderMan::isAlive
+                    enderman -> enderman.isAlive()
+                        && enderman.distanceToSqr(player) <= RANGE * RANGE
                 );
 
                 for (EnderMan enderman : nearbyEndermen) {
@@ -58,7 +56,8 @@ public class EndermanAngry implements ModInitializer {
         var nearbyEndermen = player.serverLevel().getEntitiesOfClass(
             EnderMan.class,
             player.getBoundingBox().inflate(RANGE),
-            EnderMan::isAlive
+            enderman -> enderman.isAlive()
+                && enderman.distanceToSqr(player) <= RANGE * RANGE
         );
 
         for (EnderMan enderman : nearbyEndermen) {
