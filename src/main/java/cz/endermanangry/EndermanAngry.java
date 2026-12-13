@@ -3,39 +3,42 @@ package cz.endermanangry;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-public class EndermanAngry implements ModInitializer {
+public final class EndermanAngry implements ModInitializer {
     public static final String MOD_ID = "endermanangry";
-    private static final double RANGE = 100.0;
+    private static final double RANGE = 100.0D;
     private static final Set<UUID> ENABLED_PLAYERS = new HashSet<>();
     private static int tickCounter = 0;
 
     @Override
     public void onInitialize() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            tickCounter++;
-            if (tickCounter % 10 != 0) return;
+            if (++tickCounter % 10 != 0) return;
+
+            ServerLevel end = server.getLevel(Level.END);
+            if (end == null) return;
 
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 if (!ENABLED_PLAYERS.contains(player.getUUID())) continue;
-                if (player.serverLevel().dimension() != Level.END) continue;
+                if (player.level() != end) continue;
 
-                var nearbyEndermen = player.serverLevel().getEntitiesOfClass(
-                    EnderMan.class,
+                for (Mob mob : end.getEntitiesOfClass(
+                    Mob.class,
                     player.getBoundingBox().inflate(RANGE),
-                    enderman -> enderman.isAlive()
-                        && enderman.distanceToSqr(player) <= RANGE * RANGE
-                );
-
-                for (EnderMan enderman : nearbyEndermen) {
-                    enderman.setTarget(player);
+                    mob -> mob.isAlive()
+                        && mob.getType() == EntityType.ENDERMAN
+                        && mob.distanceToSqr(player) <= RANGE * RANGE
+                )) {
+                    mob.setTarget(player);
                 }
             }
         });
@@ -51,18 +54,18 @@ public class EndermanAngry implements ModInitializer {
 
     private static void clearTargets(MinecraftServer server, UUID playerId) {
         ServerPlayer player = server.getPlayerList().getPlayer(playerId);
-        if (player == null || player.serverLevel().dimension() != Level.END) return;
+        ServerLevel end = server.getLevel(Level.END);
+        if (player == null || end == null || player.level() != end) return;
 
-        var nearbyEndermen = player.serverLevel().getEntitiesOfClass(
-            EnderMan.class,
+        for (Mob mob : end.getEntitiesOfClass(
+            Mob.class,
             player.getBoundingBox().inflate(RANGE),
-            enderman -> enderman.isAlive()
-                && enderman.distanceToSqr(player) <= RANGE * RANGE
-        );
-
-        for (EnderMan enderman : nearbyEndermen) {
-            if (enderman.getTarget() == player) {
-                enderman.setTarget(null);
+            mob -> mob.isAlive()
+                && mob.getType() == EntityType.ENDERMAN
+                && mob.distanceToSqr(player) <= RANGE * RANGE
+        )) {
+            if (mob.getTarget() == player) {
+                mob.setTarget(null);
             }
         }
     }
