@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 
@@ -35,7 +35,7 @@ public final class EndermanAngry implements ModInitializer {
                     Mob.class,
                     player.getBoundingBox().inflate(RANGE),
                     mob -> mob.isAlive()
-                        && mob.getType() == EntityType.ENDERMAN
+                        && BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath().equals("enderman")
                         && mob.distanceToSqr(player) <= RANGE * RANGE
                 )) {
                     mob.setTarget(player);
