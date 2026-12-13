@@ -8,7 +8,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
-public class EndermanAngryClient implements ClientModInitializer {
+import java.util.UUID;
+
+public final class EndermanAngryClient implements ClientModInitializer {
     private static KeyMapping toggleKey;
 
     @Override
@@ -16,16 +18,19 @@ public class EndermanAngryClient implements ClientModInitializer {
         toggleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
             "key.endermanangry.toggle",
             GLFW.GLFW_KEY_G,
-            KeyMapping.Category.register(Identifier.fromNamespaceAndPath(EndermanAngry.MOD_ID, "main"))
+            KeyMapping.Category.register(
+                Identifier.fromNamespaceAndPath(EndermanAngry.MOD_ID, "main")
+            )
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleKey.consumeClick()) {
                 Minecraft minecraft = Minecraft.getInstance();
                 var server = minecraft.getSingleplayerServer();
-                if (server != null && minecraft.player != null) {
-                    server.execute(() -> EndermanAngry.toggle(server, minecraft.player.getUUID()));
-                }
+                if (server == null || minecraft.player == null) continue;
+
+                UUID playerId = minecraft.player.getUUID();
+                server.execute(() -> EndermanAngry.toggle(server, playerId));
             }
         });
     }
