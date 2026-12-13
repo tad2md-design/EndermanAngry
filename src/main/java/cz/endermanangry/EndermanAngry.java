@@ -61,7 +61,7 @@ public final class EndermanAngry implements ModInitializer {
             Mob.class,
             player.getBoundingBox().inflate(RANGE),
             mob -> mob.isAlive()
-                && mob.getType() == EntityType.ENDERMAN
+                && BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath().equals("enderman")
                 && mob.distanceToSqr(player) <= RANGE * RANGE
         )) {
             if (mob.getTarget() == player) {
