@@ -17,7 +17,7 @@ public final class EndermanAngryClient implements ClientModInitializer {
     private static final KeyMapping TOGGLE_KEY = KeyMappingHelper.registerKeyMapping(
         new KeyMapping(
             "key.endermanangry.toggle",
-            InputConstants.Type.KEYSYM,
+            InputConstants.Type.KEYBOARD,
             InputConstants.KEY_G,
             CATEGORY
         )
