@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "endermanangry",
+  "version": "${version}",
+  "name": "Enderman Angry",
+  "description": "Press G to toggle Enderman targeting within 100 blocks in the End.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["cz.endermanangry.EndermanAngry"],
+    "client": ["cz.endermanangry.EndermanAngryClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
