@@ -18,7 +18,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.7.1'
+          gradle-version: '9.8.0'
       - name: Build mod
         run: |
           set +e
@@ -28,12 +28,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: EndermanAngry-build-diagnostics
+          name: EndermanAngry-26.4-build-diagnostics
           path: build-output.log
           if-no-files-found: warn
       - name: Upload mod JAR
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: EndermanAngry-1.0.0
+          name: EndermanAngry-26.4-1.1.0
           path: build/libs/*.jar
